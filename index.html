@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美食助手 - 你的智能厨房管家</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --accent: #ffbe0b;
+            --dark: #2b2d42;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --success: #06d6a0;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --radius: 16px;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 头部样式 */
+        header {
+            text-align: center;
+            padding: 30px 0;
+            animation: fadeIn 1s ease;
+        }
+        
+        .logo {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+        }
+        
+        .logo i {
+            font-size: 50px;
+            color: white;
+        }
+        
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        /* 导航栏样式 */
+        .nav-container {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin: 30px auto;
+            max-width: 1000px;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: space-around;
+            list-style: none;
+        }
+        
+        .tab {
+            text-align: center;
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--gray);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 20%;
+        }
+        
+        .tab.active {
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+        
+        .tab i {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .tab:hover:not(.active) {
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--primary);
+        }
+        
+        /* 内容区域样式 */
+        .content {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            min-height: 500px;
+            margin-bottom: 30px;
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+        }
+        
+        /* 吃啥页面样式 */
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .recipe-card {
+            background: var(--light);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .recipe-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .recipe-img {
+            height: 180px;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .recipe-info {
+            padding: 20px;
+        }
+        
+        .recipe-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .recipe-desc {
+            color: var(--gray);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        
+        .recipe-tag {
+            display: inline-block;
+            background: rgba(78, 205, 196, 0.2);
+            color: var(--secondary);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        /* 物资页面样式 */
+        .inventory-section {
+            margin-bottom: 30px;
+        }
+        
+        .item-list {
+            list-style: none;
+        }
+        
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.2s;
+        }
+        
+        .item:hover {
+            background: #f9f9f9;
+        }
+        
+        .item-name {
+            font-weight: 500;
+        }
+        
+        .item-actions button {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin-left: 10px;
+            transition: color 0.2s;
+        }
+        
+        .item-actions button:hover {
+            color: var(--primary);
+        }
+        
+        .add-item {
+            display: flex;
+            margin-top: 15px;
+        }
+        
+        .add-item input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 50px 0 0 50px;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .add-item button {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 0 50px 50px 0;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .add-item button:hover {
+            background: #05b88c;
+        }
+        
+        /* AI扫描页面样式 */
+        .scan-container {
+            text-align: center;
+            padding: 50px 0;
+        }
+        
+        .scan-btn {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            box-shadow: 0 15px 30px rgba(255, 107, 107, 0.4);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .scan-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .scan-btn i {
+            font-size: 50px;
+            color: white;
+        }
+        
+        .scan-desc {
+            color: var(--gray);
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+        
+        /* 晒晒页面样式 */
+        .feed-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .feed-item {
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            position: relative;
+            height: 250px;
+        }
+        
+        .feed-img {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.5s;
+        }
+        
+        .feed-item:hover .feed-img {
+            transform: scale(1.05);
+        }
+        
+        .feed-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            padding: 20px;
+            color: white;
+        }
+        
+        .feed-user {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-right: 10px;
+            background: var(--secondary);
+        }
+        
+        .feed-content {
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        /* 厨神页面样式 */
+        .profile-header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: var(--radius);
+            margin-bottom: 30px;
+        }
+        
+        .user-avatar-large {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--primary);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            border: 3px solid white;
+        }
+        
+        .user-name {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .user-level {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .profile-section {
+            background: var(--light);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        
+        .profile-menu {
+            list-style: none;
+        }
+        
+        .menu-item {
+            padding: 18px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+        
+        .menu-item:hover {
+            background: #f0f0f0;
+            border-radius: 8px;
+        }
+        
+        .menu-item i {
+            color: var(--primary);
+            font-size: 1.2rem;
+            width: 25px;
+        }
+        
+        .balance-card {
+            background: linear-gradient(135deg, #43cbff 0%, #9708cc 100%);
+            border-radius: var(--radius);
+            color: white;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .balance-title {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+        
+        .balance-amount {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+        
+        .btn-recharge {
+            background: white;
+            color: #9708cc;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-recharge:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        /* 底部样式 */
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .download-btn {
+            background: var(--dark);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 20px 0;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        .download-btn:hover {
+            background: #1d1f2e;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+        }
+        
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                width: 45%;
+                margin-bottom: 10px;
+            }
+            
+            .recipe-grid, .feed-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+            </div>
+            <h1>美食助手</h1>
+            <p>智能厨房管家，个性化推荐菜谱，食材管理，美食社交平台</p>
+        </header>
+        
+        <div class="nav-container">
+            <ul class="tabs">
+                <li class="tab active" data-tab="eat">
+                    <i class="fas fa-utensils"></i>
+                    <span>吃啥</span>
+                </li>
+                <li class="tab" data-tab="inventory">
+                    <i class="fas fa-shopping-basket"></i>
+                    <span>物资</span>
+                </li>
+                <li class="tab" data-tab="scan">
+                    <i class="fas fa-camera"></i>
+                    <span>AI扫描</span>
+                </li>
+                <li class="tab" data-tab="share">
+                    <i class="fas fa-share-alt"></i>
+                    <span>晒晒</span>
+                </li>
+                <li class="tab" data-tab="profile">
+                    <i class="fas fa-user"></i>
+                    <span>厨神</span>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="content">
+            <!-- 吃啥页面 -->
+            <div id="eat" class="content-section active">
+                <h2 class="section-title"><i class="fas fa-utensils"></i> 今日美食推荐</h2>
+                <div class="recipe-grid">
+                    <div class="recipe-card">
+                        <div class="recipe-img" style="background-image: url('https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60');"></div>
+                        <div class="recipe-info">
+                            <h3 class="recipe-title">番茄肉酱意面</h3>
+                            <p class="recipe-desc">经典意式风味，新鲜番茄与牛肉完美结合，15分钟轻松搞定。</p>
+                            <span class="recipe-tag">快手菜</span>
+                        </div>
+                    </div>
+                    <div class="recipe-card">
+                        <div class="recipe-img" style="background-image: url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60');"></div>
+                        <div class="recipe-info">
+                            <h3 class="recipe-title">鲜蔬沙拉</h3>
+                            <p class="recipe-desc">当季新鲜蔬菜搭配特调油醋汁，清爽健康又美味。</p>
+                            <span class="recipe-tag">轻食</span>
+                        </div>
+                    </div>
+                    <div class="recipe-card">
+                        <div class="recipe-img" style="background-image: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60');"></div>
+                        <div class="recipe-info">
+                            <h3 class="recipe-title">香煎三文鱼</h3>
+                            <p class="recipe-desc">优质三文鱼配柠檬黄油酱，外酥里嫩，富含Omega-3。</p>
+                            <span class="recipe-tag">海鲜</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 物资页面 -->
+            <div id="inventory" class="content-section">
+                <h2 class="section-title"><i class="fas fa-shopping-basket"></i> 我的厨房物资</h2>
+                
+                <div class="inventory-section">
+                    <h3><i class="fas fa-refrigerator"></i> 冰箱库存</h3>
+                    <ul class="item-list">
+                        <li class="item">
+                            <span class="item-name">鸡蛋</span>
+                            <div class="item-actions">
+                                <button><i class="fas fa-edit"></i></button>
+                                <button><i class="fas fa-trash"></i></button>
+                            </div>
+                        </li>
+                        <li class="item">
+                            <span class="item-name">番茄</span>
+                            <div class="item-actions">
+                                <button><i class="fas fa-edit"></i></button>
+                                <button><i class="fas fa-trash"></i></button>
+                            </div>
+                        </li>
+                        <li class="item">
+                            <span class="item-name">牛肉</span>
+                            <div class="item-actions">
+                                <button><i class="fas fa-edit"></i></button>
+                                <button><i class="fas fa-trash"></i></button>
+                            </div>
+                        </li>
+                        <li class="item">
+                            <span class="item-name">牛奶</span>
+                            <div class="item-actions">
+                                <button><i class="fas fa-edit"></i></button>
+                                <button><i class="fas fa-trash"></i></button>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="add-item">
+                        <input type="text" placeholder="添加新食材...">
+                        <button>添加</button>
+                    </div>
+                </div>
+                
+                <div class="inventory-section">
+                    <h3><i class="fas fa-shopping-cart"></i> 待采购清单</h3>
+                    <ul class="item-list">
+                        <li class="item">
+                            <span class="item-name">西兰花</span>
+                            <div class="item-actions">
+                                <button><i class="fas fa-check"></i></button>
+                                <button><i class="fas fa-trash"></i></button>
+                            </div>
+                        </li>
+                        <li class="item">
+                            <span class="item-name">三文鱼</span>
+                            <div class="item-actions">
+                                <button><i class="fas fa-check"></i></button>
+                                <button><i class="fas fa-trash"></i></button>
+                            </div>
+                        </li>
+                        <li class="item">
+                            <span class="item-name">橄榄油</span>
+                            <div class="item-actions">
+                                <button><i class="fas fa-check"></i></button>
+                                <button><i class="fas fa-trash"></i></button>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="add-item">
+                        <input type="text" placeholder="添加采购项...">
+                        <button>添加</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI扫描页面 -->
+            <div id="scan" class="content-section">
+                <div class="scan-container">
+                    <div class="scan-btn pulse">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <h2 class="section-title">AI智能食材扫描</h2>
+                    <p class="scan-desc">
+                        点击上方按钮打开摄像头，扫描冰箱中的食材，AI将自动识别并为您推荐可制作的美食菜谱。
+                        支持识别超过500种常见食材，识别准确率高达95%。
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 晒晒页面 -->
+            <div id="share" class="content-section">
+                <h2 class="section-title"><i class="fas fa-share-alt"></i> 美食分享社区</h2>
+                <div class="feed-grid">
+                    <div class="feed-item">
+                        <div class="feed-img" style="background-image: url('https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60');"></div>
+                        <div class="feed-overlay">
+                            <div class="feed-user">
+                                <div class="user-avatar"></div>
+                                <span>美食达人</span>
+                            </div>
+                            <div class="feed-content">周末自制法式大餐，完美复刻米其林三星菜品！</div>
+                        </div>
+                    </div>
+                    <div class="feed-item">
+                        <div class="feed-img" style="background-image: url('https://images.unsplash.com/photo-1490818387583-1baba5e638af?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60');"></div>
+                        <div class="feed-overlay">
+                            <div class="feed-user">
+                                <div class="user-avatar"></div>
+                                <span>烘焙小能手</span>
+                            </div>
+                            <div class="feed-content">第一次做提拉米苏，比想象中成功！</div>
+                        </div>
+                    </div>
+                    <div class="feed-item">
+                        <div class="feed-img" style="background-image: url('https://images.unsplash.com/photo-1506354666786-959d6d497f1a?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60');"></div>
+                        <div class="feed-overlay">
+                            <div class="feed-user">
+                                <div class="user-avatar"></div>
+                                <span>健康生活家</span>
+                            </div>
+                            <div class="feed-content">轻食早餐合集，健康又美味！</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 厨神页面 -->
+            <div id="profile" class="content-section">
+                <div class="profile-header">
+                    <div class="user-avatar-large">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h2 class="user-name">美食探索者</h2>
+                    <div class="user-level">厨神 Lv.8</div>
+                </div>
+                
+                <div class="profile-section">
+                    <h3 class="section-title"><i class="fas fa-wallet"></i> 我的账户</h3>
+                    <div class="balance-card">
+                        <div class="balance-title">账户余额</div>
+                        <div class="balance-amount">¥ 128.50</div>
+                        <button class="btn-recharge">充值</button>
+                    </div>
+                </div>
+                
+                <div class="profile-section">
+                    <h3 class="section-title"><i class="fas fa-user-cog"></i> 个人中心</h3>
+                    <ul class="profile-menu">
+                        <li class="menu-item">
+                            <i class="fas fa-heart"></i>
+                            <span>我的收藏</span>
+                        </li>
+                        <li class="menu-item">
+                            <i class="fas fa-book"></i>
+                            <span>我的菜谱</span>
+                        </li>
+                        <li class="menu-item">
+                            <i class="fas fa-history"></i>
+                            <span>烹饪记录</span>
+                        </li>
+                        <li class="menu-item">
+                            <i class="fas fa-star"></i>
+                            <span>我的成就</span>
+                        </li>
+                        <li class="menu-item">
+                            <i class="fas fa-cog"></i>
+                            <span>系统设置</span>
+                        </li>
+                        <li class="menu-item">
+                            <i class="fas fa-info-circle"></i>
+                            <span>关于我们</span>
+                        </li>
+                        <li class="menu-item">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>退出登录</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <button class="download-btn">立即下载APP</button>
+            <p>© 2023 美食助手 - 让每一餐都充满惊喜</p>
+            <p>联系我们: contact@foodhelper.com | 客服热线: 400-123-4567</p>
+        </footer>
+    </div>
+
+    <script>
+        // 标签切换功能
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // 移除所有活动标签
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                // 添加活动标签
+                tab.classList.add('active');
+                
+                // 隐藏所有内容区域
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // 显示当前内容区域
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // 添加项目功能
+        document.querySelectorAll('.add-item button').forEach(button => {
+            button.addEventListener('click', function() {
+                const input = this.previousElementSibling;
+                const itemName = input.value.trim();
+                if (itemName) {
+                    const list = this.closest('.inventory-section').querySelector('.item-list');
+                    const newItem = document.createElement('li');
+                    newItem.className = 'item';
+                    newItem.innerHTML = `
+                        <span class="item-name">${itemName}</span>
+                        <div class="item-actions">
+                            <button><i class="fas fa-edit"></i></button>
+                            <button><i class="fas fa-trash"></i></button>
+                        </div>
+                    `;
+                    list.appendChild(newItem);
+                    input.value = '';
+                    
+                    // 添加删除功能
+                    newItem.querySelector('.fa-trash').closest('button').addEventListener('click', function() {
+                        newItem.remove();
+                    });
+                }
+            });
+        });
+        
+        // 模拟AI扫描按钮效果
+        document.querySelector('.scan-btn').addEventListener('click', function() {
+            this.innerHTML = '<i class="fas fa-camera"></i>';
+            this.classList.remove('pulse');
+            this.style.background = 'linear-gradient(45deg, #4ecdc4, #1a936f)';
+            
+            setTimeout(() => {
+                alert('食材扫描完成！\n检测到：鸡蛋、番茄、牛肉、牛奶\n为您推荐5道菜谱');
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
